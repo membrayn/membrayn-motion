@@ -1,0 +1,91 @@
+/* Membrayn Motion: Pinned Reveal */
+.mbm-pr { position: relative; width: 100%; }
+.mbm-pr__stage {
+	position: relative;
+	display: grid;
+	align-items: center;
+	min-height: 100vh;
+	padding: 0 24px;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+/* Every step sits in the same grid cell, so they overlap and the stage is as tall as the tallest step. */
+.mbm-pr__item {
+	grid-area: 1 / 1;
+	display: grid;
+	grid-template-columns: var(--mbm-pr-media, 50%) minmax(0, 1fr);
+	gap: var(--mbm-pr-gap, 48px);
+	align-items: center;
+	width: 100%;
+	max-width: 1280px;
+	margin: 0 auto;
+}
+.mbm-pr--media-right .mbm-pr__item { grid-template-columns: minmax(0, 1fr) var(--mbm-pr-media, 50%); }
+.mbm-pr--media-right .mbm-pr__media { order: 2; }
+.mbm-pr__media img { display: block; width: 100%; height: 70vh; max-width: 100%; object-fit: cover; }
+.mbm-pr__title { margin: 0 0 0.5em; }
+.mbm-pr__desc p { margin: 0 0 1em; }
+.mbm-pr__desc p:last-child { margin-bottom: 0; }
+
+/* Before the script runs, only the first step shows. */
+.mbm-pr__item:not(:first-child) { opacity: 0; visibility: hidden; }
+
+/* Progress dots */
+.mbm-pr__progress {
+	position: absolute;
+	left: 50%;
+	bottom: 24px;
+	transform: translateX(-50%);
+	display: none;
+	gap: 8px;
+}
+.mbm-pr--dots .mbm-pr__progress { display: flex; }
+.mbm-pr__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0.25;
+	transition: opacity 0.2s, transform 0.2s;
+}
+.mbm-pr__dot.is-active { opacity: 1; transform: scale(1.3); }
+
+/* Stacked layout: used where pinning is off (small screens, reduced motion, the editor). */
+.mbm-pr--stacked .mbm-pr__stage { display: block; min-height: 0 !important; padding-top: 48px; padding-bottom: 48px; }
+.mbm-pr--stacked .mbm-pr__item { margin-bottom: 64px; opacity: 1 !important; visibility: visible !important; transform: none !important; }
+.mbm-pr--stacked .mbm-pr__item:nth-last-child(2) { margin-bottom: 0; }
+.mbm-pr--stacked .mbm-pr__progress { display: none !important; }
+
+@media (max-width: 767px) {
+	.mbm-pr__item,
+	.mbm-pr--media-right .mbm-pr__item { grid-template-columns: minmax(0, 1fr); }
+	.mbm-pr--media-right .mbm-pr__media { order: 0; }
+	.mbm-pr__media img { height: 45vh; }
+}
+
+/* Membrayn Motion: Image Sequence */
+.mbm-seq { position: relative; width: 100%; }
+.mbm-seq__stage { position: relative; height: 100vh; overflow: hidden; background: #000; }
+.mbm-seq__poster,
+.mbm-seq__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.mbm-seq__poster { object-fit: cover; transition: opacity 0.2s; }
+.mbm-seq__canvas { opacity: 0; }
+.mbm-seq--ready .mbm-seq__canvas { opacity: 1; }
+.mbm-seq--ready .mbm-seq__poster { opacity: 0; }
+.mbm-seq__overlay {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	text-align: center;
+	color: #fff;
+	pointer-events: none;
+}
+.mbm-seq__title { margin: 0 0 0.4em; color: inherit; }
+.mbm-seq__text p { margin: 0; }
+.mbm-seq__loader { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.15); transition: opacity 0.4s; }
+.mbm-seq__loader span { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left center; }
+.mbm-seq--loaded .mbm-seq__loader { opacity: 0; }

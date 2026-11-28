@@ -1,0 +1,13 @@
+/* Membrayn Motion: cursor effect overlays (spotlight and tilt glare). */
+.mbm-mouse-spotlight::after,
+.mbm-glare::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: inherit;
+	pointer-events: none;
+	background: radial-gradient(var(--mbm-spot-size, 260px) circle at var(--mbm-mx, 50%) var(--mbm-my, 50%), var(--mbm-spot-color, #fff), transparent 70%);
+	opacity: var(--mbm-spot-o, 0);
+	transition: opacity 0.25s ease;
+}

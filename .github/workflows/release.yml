@@ -1,0 +1,34 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the plugin version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PATTERN="${VERSION//./\\.}"
+          if ! grep -qE "^ \* Version:[[:space:]]+${PATTERN}[[:space:]]*$" membrayn-motion.php; then
+            echo "Tag ${GITHUB_REF_NAME} does not match the Version header in membrayn-motion.php"
+            exit 1
+          fi
+
+      - name: Build the install zip (folder name must be membrayn-motion)
+        run: |
+          mkdir -p dist/membrayn-motion
+          rsync -a --exclude='.git' --exclude='.github' --exclude='dist' --exclude='*.md' --exclude='.gitignore' ./ dist/membrayn-motion/
+          (cd dist && zip -rq ../membrayn-motion.zip membrayn-motion)
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" membrayn-motion.zip --title "$GITHUB_REF_NAME" --generate-notes
